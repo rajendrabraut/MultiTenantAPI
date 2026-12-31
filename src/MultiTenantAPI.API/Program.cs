@@ -112,6 +112,18 @@ builder.Services.AddStackExchangeRedisCache(options =>
     options.Configuration = builder.Configuration.GetConnectionString("Redis");
 });
 
+// The signing key in appsettings.json is a public placeholder. Outside Development, refuse to start
+// unless Jwt__SigningKey holds a real random key, so nobody can mint tokens with the published one.
+var configuredSigningKey = builder.Configuration[$"{JwtOptions.SectionName}:SigningKey"];
+if (!builder.Environment.IsDevelopment() &&
+    (string.IsNullOrWhiteSpace(configuredSigningKey) ||
+     configuredSigningKey.StartsWith("ChangeThis", StringComparison.OrdinalIgnoreCase) ||
+     Encoding.UTF8.GetByteCount(configuredSigningKey) < 32))
+{
+    throw new InvalidOperationException(
+        "Jwt:SigningKey must be a random value of at least 32 bytes. Set it with the Jwt__SigningKey environment variable.");
+}
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {

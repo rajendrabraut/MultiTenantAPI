@@ -1,6 +1,11 @@
-# Dependabot: app dependencies weekly, minor and patch updates grouped into one PR per ecosystem.
+# Dependabot: pinned GitHub Actions monthly; app dependencies weekly, minor and patch updates grouped into one PR per ecosystem.
 version: 2
 updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
   - package-ecosystem: nuget
     directories:
       - "/src/MultiTenantAPI.API"

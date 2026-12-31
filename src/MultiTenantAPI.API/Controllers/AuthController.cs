@@ -25,7 +25,7 @@ public sealed class AuthController : ControllerBase
         var validation = await _validator.ValidateAsync(request, cancellationToken);
         if (!validation.IsValid)
         {
-            return ValidationProblem(validation.ToDictionary());
+            return ValidationProblem(new ValidationProblemDetails(validation.ToDictionary()));
         }
 
         var response = await _authService.LoginAsync(request, cancellationToken);
